@@ -1,53 +1,45 @@
-import React from 'react'
 import { Button } from './ui/button'
-import { User, LogOut, BarChart3, Link as LinkIcon } from 'lucide-react'
-import { User as UserType } from '@/types'
+import { BarChart3, Link as LinkIcon, LogOut } from 'lucide-react'
+import { User } from '@/types'
 import Link from 'next/link'
 
 interface NavbarProps {
-  user: UserType | null
+  user: User | null
   onLogin: () => void
   onLogout: () => void
 }
 
 export default function Navbar({ user, onLogin, onLogout }: NavbarProps) {
   return (
-    <nav className="border-b bg-white/50 backdrop-blur-sm sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-              <LinkIcon className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              URLShort
-            </span>
-          </Link>
+    <nav aria-label="Main navigation" className="border-b bg-card">
+      <div className="mx-auto flex min-h-[68px] max-w-6xl flex-wrap items-center justify-between gap-x-2 px-3 sm:px-8">
+        <Link href="/" className="flex min-h-11 items-center gap-2.5 font-semibold tracking-tight">
+          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <LinkIcon aria-hidden="true" className="size-4" />
+          </span>
+          URLShort
+        </Link>
 
-          <div className="flex items-center space-x-4">
-            {user ? (
-              <>
+        <div className="flex items-center gap-1 sm:gap-3">
+          {user ? (
+            <>
+              <Button asChild variant="ghost" className="min-h-11 px-1.5 sm:px-4">
                 <Link href="/dashboard">
-                  <Button variant="ghost" size="sm" className="flex items-center space-x-2">
-                    <BarChart3 className="w-4 h-4" />
-                    <span>Dashboard</span>
-                  </Button>
+                  <BarChart3 aria-hidden="true" className="hidden sm:block" />
+                  Dashboard
                 </Link>
-                <div className="flex items-center space-x-2 text-sm text-gray-600">
-                  <User className="w-4 h-4" />
-                  <span>{user.name}</span>
-                </div>
-                <Button variant="outline" size="sm" onClick={onLogout} className="flex items-center space-x-2">
-                  <LogOut className="w-4 h-4" />
-                  <span>Logout</span>
-                </Button>
-              </>
-            ) : (
-              <Button onClick={onLogin} size="sm">
-                Sign In
               </Button>
-            )}
-          </div>
+              <span className="hidden max-w-32 truncate text-sm text-muted-foreground md:block" title={user.name}>{user.name}</span>
+              <Button variant="outline" onClick={onLogout} className="min-h-11 px-2 sm:px-3">
+                <LogOut aria-hidden="true" className="hidden sm:block" />
+                Logout
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" onClick={onLogin} className="min-h-11 px-4">
+              Sign in
+            </Button>
+          )}
         </div>
       </div>
     </nav>
