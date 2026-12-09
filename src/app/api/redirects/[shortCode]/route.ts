@@ -4,12 +4,13 @@ import Url from '@/models/Url';
 
 export async function GET(
   request: Request,
-  { params }: { params: { shortCode: string } }
+  { params }: { params: Promise<{ shortCode: string }> }
 ) {
   try {
+    const { shortCode } = await params;
     await connectDB();
 
-    const url = await Url.findOne({ shortCode: params.shortCode });
+    const url = await Url.findOne({ shortCode });
 
     if (!url) {
       return NextResponse.json(

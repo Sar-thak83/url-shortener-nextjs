@@ -3,7 +3,7 @@ import Link from 'next/link'
 import connectDB from '@/lib/mongodb'
 import Url from '@/models/Url'
 
-export default async function RedirectPage({ params }: { params: { shortCode: string } }) {
+export default async function RedirectPage({ params }: { params: Promise<{ shortCode: string }> }) {
   // Await the params proxy before reading properties to satisfy Next.js requirement
   const { shortCode } = await params
 

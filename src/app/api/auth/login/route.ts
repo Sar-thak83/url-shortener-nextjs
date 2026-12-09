@@ -14,7 +14,16 @@ export async function POST(request: Request) {
       );
     }
 
-    await connectDB();
+    try {
+      await connectDB();
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException | undefined)?.code;
+      console.error('Login database connection failed:', code ?? (error instanceof Error ? error.name : 'Unknown error'));
+      return NextResponse.json(
+        { success: false, message: 'Sign-in is temporarily unavailable. Please try again later.' },
+        { status: 503 }
+      );
+    }
 
     const user = await User.findOne({ email });
     if (!user) {
