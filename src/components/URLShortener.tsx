@@ -1,3 +1,4 @@
+import Chain from './Chain'
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Button } from './ui/button'
@@ -32,6 +33,13 @@ export default function URLShortener({ user }: URLShortenerProps) {
   const [qrCodeUrl, setQrCodeUrl] = useState('')
   const [showQR, setShowQR] = useState(false)
   const [error, setError] = useState('')
+  const [destination, setDestination] = useState('')
+  const [copied, setCopied] = useState('')
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(''), 2200)
+    return () => clearTimeout(timer)
+  }, [copied])
   const [copyStatus, setCopyStatus] = useState('')
 
   const fetchUrls = React.useCallback(async () => {
@@ -87,6 +95,7 @@ export default function URLShortener({ user }: URLShortenerProps) {
       if (data.success) {
         const domain = data.url.customDomain || window.location.host
         const shortUrl = `${window.location.protocol}//${domain}/${data.url.shortCode}`
+        setDestination(originalUrl)
         setShortenedUrl(shortUrl)
         
         // Generate QR code
@@ -115,6 +124,7 @@ export default function URLShortener({ user }: URLShortenerProps) {
   const copyToClipboard = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
+      setCopied(text)
       setCopyStatus('Link copied to clipboard.')
     } catch {
       setCopyStatus('Could not copy the link. Select and copy it manually.')
@@ -151,16 +161,8 @@ export default function URLShortener({ user }: URLShortenerProps) {
   return (
     <div className="space-y-8">
       <header className="shortener-intro text-center" data-ready={Boolean(shortenedUrl)}>
-        <div className="link-stage" aria-hidden="true">
-          <div className="link-shadow" />
-          <div className="link-object">
-            <span className="link-object-base" />
-            <span className="link-object-face">
-              {shortenedUrl ? <Check /> : <LinkIcon />}
-            </span>
-          </div>
-        </div>
-        <h1 className="hero-title">Make it a short link.</h1>
+        <Chain />
+        <h1 className="hero-title">Make it a <span>short link.</span></h1>
         <p className="mt-4 text-base text-muted-foreground sm:text-lg">
           Turn any long URL into a short link that’s easy to share.
         </p>
@@ -168,11 +170,11 @@ export default function URLShortener({ user }: URLShortenerProps) {
 
       <Card className="shortener-panel gap-0 py-0">
         <CardContent className="p-4 sm:p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <label htmlFor="original-url" className="block text-sm font-semibold">Destination URL</label>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <label htmlFor="original-url" className="block text-left text-sm font-semibold">Destination URL</label>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div className="relative min-w-0">
-                <LinkIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <LinkIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="original-url"
                   type="url"
@@ -181,11 +183,12 @@ export default function URLShortener({ user }: URLShortenerProps) {
                   value={originalUrl}
                   onChange={(e) => setOriginalUrl(e.target.value)}
                   required
-                  className="h-12 bg-background pl-10 text-base"
+                  className="h-13 pl-11 md:text-base"
                 />
               </div>
 
-              <Button type="submit" disabled={loading} className="h-12 px-5 text-sm sm:min-w-36">
+              <Button type="submit" disabled={loading} className="h-13 text-base sm:min-w-44">
+                {loading && <span aria-hidden className="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />}
                 {loading ? 'Shortening…' : 'Shorten link'}
                 {!loading && <ArrowRight aria-hidden="true" />}
               </Button>
@@ -227,7 +230,10 @@ export default function URLShortener({ user }: URLShortenerProps) {
                 Your short link is ready
               </h3>
               <div className="flex items-center space-x-2 mb-4">
-                <Input aria-label="Short link" value={shortenedUrl} readOnly className="h-11 min-w-0 flex-1" />
+                <div className="morph-url">
+                  <span aria-hidden="true">{destination}</span>
+                  <Input aria-label="Short link" value={shortenedUrl} readOnly className="h-11 font-medium text-primary" />
+                </div>
                 <Button
                   onClick={() => copyToClipboard(shortenedUrl)}
                   aria-label="Copy short link"
@@ -235,7 +241,7 @@ export default function URLShortener({ user }: URLShortenerProps) {
                   variant="outline"
                   size="icon"
                 >
-                  <Copy className="w-4 h-4" />
+                  {copied === shortenedUrl ? <Check className="copy-check" /> : <Copy />}
                 </Button>
                 <Button
                   onClick={() => window.open(shortenedUrl, '_blank', 'noopener,noreferrer')}
@@ -309,7 +315,7 @@ export default function URLShortener({ user }: URLShortenerProps) {
                             aria-label="Copy short link"
                             className="size-11"
                           >
-                            <Copy className="w-3 h-3" />
+                            {copied === shortUrl ? <Check className="copy-check" /> : <Copy />}
                           </Button>
                         </div>
                         <p className="text-sm text-muted-foreground truncate mb-2">

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import URLShortener from '@/components/URLShortener'
 import AuthForm from '@/components/AuthForm'
+import MagneticDots from '@/components/MagneticDots'
 import Navbar from '@/components/Navbar'
 import { User } from '@/types'
 
@@ -45,13 +46,15 @@ export default function Home() {
 
   return (
     <div className="flex min-h-svh flex-col">
+      <MagneticDots />
       <Navbar
         user={user}
         onLogin={() => setAuthMode('sign-in')}
+        onRegister={() => setAuthMode('register')}
         onLogout={handleLogout}
       />
 
-      <main className="home-main mx-auto w-full max-w-[720px] flex-1 px-5 sm:px-8">
+      <main className="home-main mx-auto w-full max-w-[800px] flex-1 px-5 sm:px-8">
         <URLShortener user={user} />
         {!user && (
           <p className="mt-5 text-center text-sm text-muted-foreground">
@@ -59,17 +62,13 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setAuthMode('register')}
-              className="cursor-pointer py-3 font-medium text-primary hover:underline"
+              className="cursor-pointer py-1 font-semibold text-primary hover:underline"
             >
               Create an account
             </button>
           </p>
         )}
       </main>
-
-      <footer className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        <div className="border-t py-5 text-sm text-muted-foreground">URLShort</div>
-      </footer>
 
       {authMode && (
         <AuthForm
